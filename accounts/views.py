@@ -1,3 +1,9 @@
-from django.shortcuts import render
+from django.shortcuts import render, HttpResponse
+from .decorators import staff_required
 
-# Create your views here.
+@staff_required
+def staff_dashboard(request):
+    # return render(request, '') # template_name latter at designing
+
+    return HttpResponse("Welcome to Staff Dashboard!")
+
