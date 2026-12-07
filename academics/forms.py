@@ -26,3 +26,14 @@ class StudentCreationForm(UserCreationForm):
             user.save()
 
         return user
+
+class StudentEditForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = (
+            'username',
+            'first_name',
+            'last_name',
+            'email',
+            'phone'
+        )

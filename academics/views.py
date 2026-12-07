@@ -1,11 +1,11 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import get_user_model
 from accounts.decorators import staff_required
 from django.core.paginator import Paginator
 from django.db.models import Q
 
 from .models import Group, GroupMembership
-from .forms import StudentCreationForm
+from .forms import StudentCreationForm, StudentEditForm
 User = get_user_model()
 
 @staff_required
@@ -45,4 +45,19 @@ def student_create(request):
         form.save()
         return redirect('student_list')
 
-    return render(request, '', {'form': form})
+    return render(request, 'academics/student_create.html', {'form': form})
+
+@staff_required
+def student_edit(request, pk):
+    student_to_change = get_object_or_404(User, pk = pk, role="STUDENT")
+
+    if request.method == 'POST':
+        form = StudentEditForm(request.POST, instance=student_to_change)
+
+        if form.is_valid():
+            form.save()
+            return redirect('student_list')
+    else:
+        form = StudentEditForm(instance=student_to_change)
+
+    return render(request, 'academics/student_edit.html', {'form': form})
