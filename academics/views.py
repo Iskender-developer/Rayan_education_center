@@ -1,11 +1,12 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import get_user_model
+from django.contrib import messages
 from accounts.decorators import staff_required
 from django.core.paginator import Paginator
 from django.db.models import Q
 
 from .models import Group, GroupMembership
-from .forms import StudentCreationForm, StudentEditForm
+from .forms import StudentCreationForm, StudentEditForm, GroupAssignmentForm
 User = get_user_model()
 
 @staff_required
@@ -61,3 +62,40 @@ def student_edit(request, pk):
         form = StudentEditForm(instance=student_to_change)
 
     return render(request, 'academics/student_edit.html', {'form': form})
+
+@staff_required
+def student_group_manage(request, pk):
+    student = get_object_or_404(User, pk=pk, role="STUDENT")
+
+    form = GroupAssignmentForm(request.POST or None)
+
+    if request.method == "POST":
+
+        if form.is_valid():
+
+            group = form.cleaned_data["group"]
+
+            membership, created = GroupMembership.objects.get_or_create(
+                student=student,
+                group=group,
+                defaults={"is_active": True},
+            )
+
+            if created:
+                messages.success(request, f"{student} was added to {group}.")
+
+            elif not membership.is_active:
+                membership.is_active = True
+                membership.save(update_fields=["is_active"])
+                messages.success(request, f"{student}'s membership in {group} was reactivated.")
+
+            else:
+                messages.info(request, f"{student} is already an active member of {group}.")
+
+            return redirect("student_group_manage", pk=student.pk)
+
+    return render(request, "students/group_manage.html", {
+        "student": student,
+        "form": form,
+        "memberships": GroupMembership.objects.filter(student=student),
+    })
