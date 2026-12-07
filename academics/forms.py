@@ -2,6 +2,7 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import get_user_model
 
+from .models import Group
 User = get_user_model()
 
 
@@ -37,3 +38,9 @@ class StudentEditForm(forms.ModelForm):
             'email',
             'phone'
         )
+
+class GroupAssignmentForm(forms.Form):
+    group = forms.ModelChoiceField(
+        queryset=Group.objects.all(),
+        empty_label="Select a group"
+    )
