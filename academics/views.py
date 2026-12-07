@@ -7,7 +7,9 @@ from django.db.models import Q
 
 from .models import Group, GroupMembership
 from .forms import StudentCreationForm, StudentEditForm, GroupAssignmentForm
+
 User = get_user_model()
+
 
 @staff_required
 def student_list(request):
@@ -19,7 +21,8 @@ def student_list(request):
     group_id = request.GET.get('group')
 
     if query:
-        users = users.filter(Q(username__icontains = query) | Q(first_name__icontains = query) | Q(last_name__icontains = query))
+        users = users.filter(
+            Q(username__icontains=query) | Q(first_name__icontains=query) | Q(last_name__icontains=query))
 
     if group_id:
         selected_group = Group.objects.filter(pk=group_id).first()
@@ -35,9 +38,10 @@ def student_list(request):
     page_obj = paginator.get_page(page_number)
 
     return render(request, 'academics/student_list.html', {'page_obj': page_obj,
-    'search_query': query,
-    'groups': groups,
-    'selected_group': selected_group,})
+                                                           'search_query': query,
+                                                           'groups': groups,
+                                                           'selected_group': selected_group, })
+
 
 @staff_required
 def student_create(request):
@@ -48,9 +52,10 @@ def student_create(request):
 
     return render(request, 'academics/student_create.html', {'form': form})
 
+
 @staff_required
 def student_edit(request, pk):
-    student_to_change = get_object_or_404(User, pk = pk, role="STUDENT")
+    student_to_change = get_object_or_404(User, pk=pk, role="STUDENT")
 
     if request.method == 'POST':
         form = StudentEditForm(request.POST, instance=student_to_change)
@@ -62,6 +67,7 @@ def student_edit(request, pk):
         form = StudentEditForm(instance=student_to_change)
 
     return render(request, 'academics/student_edit.html', {'form': form})
+
 
 @staff_required
 def student_group_manage(request, pk):
@@ -94,8 +100,10 @@ def student_group_manage(request, pk):
 
             return redirect("student_group_manage", pk=student.pk)
 
-    return render(request, "students/group_manage.html", {
+    return render(request, "academics/group_manage.html", {
         "student": student,
         "form": form,
-        "memberships": GroupMembership.objects.filter(student=student),
+        "memberships": GroupMembership.objects.filter(
+            student=student
+        ).select_related("group").order_by("group__name"),
     })

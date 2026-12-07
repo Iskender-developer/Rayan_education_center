@@ -1,0 +1,65 @@
+# Manage Groups — {{ student.username }}
+
+<a href="{% url 'student_list' %}">← Back to Students</a>
+
+<hr>
+
+## Assign a Group
+
+<form method="POST">
+    {% csrf_token %}
+
+    {{ form.group.label_tag }}
+    {{ form.group }}
+
+    {% for error in form.group.errors %}
+        <p class="text-danger">{{ error }}</p>
+    {% endfor %}
+
+    <button type="submit">Assign Group</button>
+</form>
+
+<hr>
+
+## Group Memberships
+
+<table>
+    <thead>
+        <tr>
+            <th>Group</th>
+            <th>Joined At</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for membership in memberships %}
+            <tr>
+                <td>{{ membership.group.name }}</td>
+
+                <td>{{ membership.joined_at|date:"Y-m-d H:i" }}</td>
+
+                <td>
+                    {% if membership.is_active %}
+                        Active
+                    {% else %}
+                        Inactive
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if membership.is_active %}
+                        <span>Deactivation coming next</span>
+                    {% else %}
+                        <span>Reactivation available through the assignment form</span>
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="4">This student has no group memberships yet.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
