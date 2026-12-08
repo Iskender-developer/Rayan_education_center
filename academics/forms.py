@@ -44,3 +44,9 @@ class GroupAssignmentForm(forms.Form):
         queryset=Group.objects.all(),
         empty_label="Select a group"
     )
+
+class GroupCreationForm(forms.ModelForm):
+
+    class Meta:
+        model = Group
+        fields = ["name"]

@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Student Management{% endblock %}
@@ -7,7 +6,14 @@
 
 <h1>Student Management</h1>
 
+<a href="{% url 'group_create' %}">
+    + Create New Group
+</a>
+
+<hr>
+
 <!-- Search and Group Filter -->
+
 <form method="GET">
 
     <input
@@ -69,6 +75,12 @@
                     <a href="{% url 'student_edit' student.pk %}">
                         Edit
                     </a>
+
+                    |
+
+                    <a href="{% url 'student_group_manage' student.pk %}">
+                        Manage Groups
+                    </a>
                 </td>
             </tr>
 
@@ -82,8 +94,10 @@
 
 </table>
 
+<hr>
 
 <!-- Pagination -->
+
 <div>
 
     {% if page_obj.has_previous %}

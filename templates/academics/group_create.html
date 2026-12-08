@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Create Group{% endblock %}
+
+{% block content %}
+
+<h1>Create New Group</h1>
+
+<a href="{% url 'student_list' %}">← Back to Students</a>
+
+<hr>
+
+{% if messages %}
+    {% for message in messages %}
+        <p>{{ message }}</p>
+    {% endfor %}
+{% endif %}
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    <div>
+        {{ form.name.label_tag }}
+        {{ form.name }}
+
+        {% for error in form.name.errors %}
+            <p class="text-danger">{{ error }}</p>
+        {% endfor %}
+    </div>
+
+    <button type="submit">Create Group</button>
+
+</form>
+
+{% endblock %}

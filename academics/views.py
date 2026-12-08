@@ -6,7 +6,7 @@ from django.core.paginator import Paginator
 from django.db.models import Q
 
 from .models import Group, GroupMembership
-from .forms import StudentCreationForm, StudentEditForm, GroupAssignmentForm
+from .forms import StudentCreationForm, StudentEditForm, GroupAssignmentForm, GroupCreationForm
 
 User = get_user_model()
 
@@ -107,3 +107,46 @@ def student_group_manage(request, pk):
             student=student
         ).select_related("group").order_by("group__name"),
     })
+
+from django.views.decorators.http import require_POST
+
+
+@staff_required
+@require_POST
+def student_group_deactivate(request, pk, membership_id):
+
+    student = get_object_or_404(
+        User,
+        pk=pk,
+        role="STUDENT"
+    )
+
+    membership = get_object_or_404(
+        GroupMembership,
+        pk=membership_id,
+        student=student
+    )
+
+    if membership.is_active:
+        membership.is_active = False
+        membership.save(update_fields=["is_active"])
+
+        messages.success(
+            request,
+            f"{student} was removed from {membership.group}."
+        )
+
+    return redirect("student_group_manage", pk=student.pk)
+
+@staff_required
+def create_group(request):
+    if request.method == 'POST':
+        form = GroupCreationForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+            return redirect('student_list')
+
+    else:
+        form = GroupCreationForm()
+    return render(request, 'academics/group_create.html', {'form': form})

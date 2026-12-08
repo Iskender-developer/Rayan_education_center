@@ -1,10 +1,22 @@
-# Manage Groups — {{ student.username }}
+{% extends "base.html" %}
+
+{% block title %}Manage Student Groups{% endblock %}
+
+{% block content %}
+
+<h1>Manage Groups — {{ student.username }}</h1>
 
 <a href="{% url 'student_list' %}">← Back to Students</a>
 
 <hr>
 
-## Assign a Group
+{% if messages %}
+    {% for message in messages %}
+        <p>{{ message }}</p>
+    {% endfor %}
+{% endif %}
+
+<h2>Assign a Group</h2>
 
 <form method="POST">
     {% csrf_token %}
@@ -21,9 +33,10 @@
 
 <hr>
 
-## Group Memberships
+<h2>Group Memberships</h2>
 
-<table>
+<table border="1" cellpadding="10">
+
     <thead>
         <tr>
             <th>Group</th>
@@ -34,11 +47,15 @@
     </thead>
 
     <tbody>
+
         {% for membership in memberships %}
+
             <tr>
                 <td>{{ membership.group.name }}</td>
 
-                <td>{{ membership.joined_at|date:"Y-m-d H:i" }}</td>
+                <td>
+                    {{ membership.joined_at|date:"Y-m-d H:i" }}
+                </td>
 
                 <td>
                     {% if membership.is_active %}
@@ -50,16 +67,42 @@
 
                 <td>
                     {% if membership.is_active %}
-                        <span>Deactivation coming next</span>
+
+                        <form
+                            method="POST"
+                            action="{% url 'student_group_deactivate' student.pk membership.pk %}"
+                        >
+                            {% csrf_token %}
+
+                            <button type="submit">
+                                Deactivate
+                            </button>
+                        </form>
+
                     {% else %}
-                        <span>Reactivation available through the assignment form</span>
+
+                        <span>Inactive — assign again to reactivate</span>
+
                     {% endif %}
                 </td>
             </tr>
+
         {% empty %}
+
             <tr>
-                <td colspan="4">This student has no group memberships yet.</td>
+                <td colspan="4">
+                    This student has no group memberships yet.
+                </td>
             </tr>
+
         {% endfor %}
+
     </tbody>
+
 </table>
+
+<hr>
+
+<a href="{% url 'student_list' %}">Back to Students</a>
+
+{% endblock %}
