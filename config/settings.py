@@ -128,3 +128,5 @@ EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 AUTH_USER_MODEL = 'accounts.User'
 TIME_ZONE = 'Asia/Tashkent'
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
